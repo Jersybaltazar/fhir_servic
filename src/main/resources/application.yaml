@@ -102,10 +102,10 @@ spring:
     fail-on-missing-locations: false
   datasource:
     #url: 'jdbc:h2:file:./target/database/h2'
-    url: jdbc:h2:mem:test_mem
-    username: sa
-    password: null
-    driverClassName: org.h2.Driver
+    url: jdbc:postgresql://localhost:5432/fhirdb
+    username: postgres
+    password: root
+    driverClassName: org.postgresql.Driver
     max-active: 15
 
     # database connection pool size
@@ -119,7 +119,7 @@ spring:
       #Hibernate dialect is automatically detected except Postgres and H2.
       #If using H2, then supply the value of ca.uhn.fhir.jpa.model.dialect.HapiFhirH2Dialect
       #If using postgres, then supply the value of ca.uhn.fhir.jpa.model.dialect.HapiFhirPostgresDialect
-      hibernate.dialect: ca.uhn.fhir.jpa.model.dialect.HapiFhirH2Dialect
+      hibernate.dialect: ca.uhn.fhir.jpa.model.dialect.HapiFhirPostgresDialect
   #      hibernate.hbm2ddl.auto: update
   #      hibernate.jdbc.batch_size: 20
   #      hibernate.cache.use_query_cache: false
@@ -246,7 +246,10 @@ hapi:
     #    allowed_bundle_types: COLLECTION,DOCUMENT,MESSAGE,TRANSACTION,TRANSACTIONRESPONSE,BATCH,BATCHRESPONSE,HISTORY,SEARCHSET
     #    allow_cascading_deletes: true
     #    allow_contains_searches: true
-    #    allow_external_references: true
+    max_page_size: 100
+    allow_external_references: true
+    allow_placeholder_references: true
+    server_address: "http://localhost:8080/fhir"
     #    allow_multiple_delete: true
     #    allow_override_default_search_params: true
     #    auto_create_placeholder_reference_targets: false
@@ -256,9 +259,9 @@ hapi:
     #    ips_enabled: false
     #    default_encoding: JSON
     #    default_pretty_print: true
-    #    default_page_size: 20
+    default_page_size: 20
     #    delete_enabled: true
-    #    delete_expunge_enabled: true
+    delete_expunge_enabled: true
     #    match_url_cache_enabled: false
     #    enable_repository_validating_interceptor: true
     ### Reduce the size used by search indexes by not tagging every row with the resource type and parameter name (this setting makes manual inspection of the database more difficult, but does not impact HAPI FHIR functionality in any way)
@@ -349,7 +352,17 @@ hapi:
     # A threshold of -1 means to load all results. Note that if the final threshold is a
     # number other than -1, the system will never prefetch more than the given number.
     search_prefetch_thresholds: 13,503,2003,-1
-
+    validation:
+      enabled: false              # Deshabilitado temporalmente debido a perfiles incorrectos
+      requests_enabled: false     # Evita errores con PacientePe/ObservacionLaboratorioPe
+      responses_enabled: false
+    #implementation-guides:
+    #  peru-profiles:
+    #    name: Peru Implementation Guide
+    #    version: 1.0.0
+    #    resources:
+    #      - Patient: https://minsa.gob.pe/fhir/StructureDefinition/PacientePe
+    #      - Observation: https://minsa.gob.pe/fhir/StructureDefinition/ObservacionLaboratorioPe
     # comma-separated package names, will be @ComponentScan'ed by Spring to allow for creating custom Spring beans
     #custom-bean-packages:
     
@@ -443,3 +456,12 @@ hapi:
 #  protocol: 'http'
 #  schema_management_strategy: CREATE
 #  username: SomeUsername
+logging:
+  level:
+    # HAPI FHIR requests/responses (útil para debugging)
+    ca.uhn.fhir.rest.server: DEBUG
+    # Pero ocultar queries automáticas de housekeeping
+    ca.uhn.fhir.jpa.sched: WARN
+    org.hibernate.SQL: WARN
+    # Spring web para requests HTTP
+    org.springframework.web: INFO

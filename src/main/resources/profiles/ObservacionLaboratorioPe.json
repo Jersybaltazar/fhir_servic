@@ -1,0 +1,117 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "ObservacionLaboratorioPe",
+  "url": "https://minsa.gob.pe/fhir/StructureDefinition/ObservacionLaboratorioPe",
+  "version": "1.0.0",
+  "name": "ObservacionLaboratorioPeruano",
+  "title": "Perfil de Observación para Laboratorios del Perú",
+  "status": "active",
+  "kind": "resource",
+  "abstract": false,
+  "type": "Observation",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Observation",
+  "differential": {
+    "element": [
+      {
+        "id": "Observation",
+        "path": "Observation"
+      },
+      {
+        "id": "Observation.status",
+        "path": "Observation.status",
+        "min": 1,
+        "fixedCode": "final",
+        "comment": "Estado debe ser final para resultados de laboratorio"
+      },
+      {
+        "id": "Observation.category",
+        "path": "Observation.category",
+        "min": 1,
+        "comment": "Categoría es obligatoria"
+      },
+      {
+        "id": "Observation.category.coding",
+        "path": "Observation.category.coding",
+        "min": 1
+      },
+      {
+        "id": "Observation.category.coding.system",
+        "path": "Observation.category.coding.system",
+        "fixedUri": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "comment": "Sistema de categorías estándar"
+      },
+      {
+        "id": "Observation.category.coding.code",
+        "path": "Observation.category.coding.code",
+        "fixedCode": "laboratory",
+        "comment": "Código debe ser laboratory"
+      },
+      {
+        "id": "Observation.code",
+        "path": "Observation.code",
+        "min": 1,
+        "mustSupport": true,
+        "comment": "Código de la prueba es obligatorio",
+        "binding": {
+          "strength": "extensible",
+          "valueSet": "http://loinc.org/vs"
+        }
+      },
+      {
+        "id": "Observation.subject",
+        "path": "Observation.subject",
+        "min": 1,
+        "mustSupport": true,
+        "comment": "Referencia al paciente es obligatoria"
+      },
+      {
+        "id": "Observation.effectiveDateTime",
+        "path": "Observation.effectiveDateTime",
+        "min": 1,
+        "mustSupport": true,
+        "comment": "Fecha del resultado es obligatoria"
+      },
+      {
+        "id": "Observation.value[x]",
+        "path": "Observation.value[x]",
+        "min": 1,
+        "mustSupport": true,
+        "comment": "Valor del resultado es obligatorio"
+      },
+      {
+        "id": "Observation.valueQuantity",
+        "path": "Observation.valueQuantity",
+        "mustSupport": true
+      },
+      {
+        "id": "Observation.valueQuantity.value",
+        "path": "Observation.valueQuantity.value",
+        "min": 1,
+        "mustSupport": true
+      },
+      {
+        "id": "Observation.valueQuantity.unit",
+        "path": "Observation.valueQuantity.unit",
+        "mustSupport": true
+      },
+      {
+        "id": "Observation.valueQuantity.system",
+        "path": "Observation.valueQuantity.system",
+        "fixedUri": "http://unitsofmeasure.org",
+        "comment": "Sistema de unidades estándar"
+      },
+      {
+        "id": "Observation.interpretation",
+        "path": "Observation.interpretation",
+        "mustSupport": true,
+        "comment": "Interpretación del resultado (normal, alto, bajo)"
+      },
+      {
+        "id": "Observation.referenceRange",
+        "path": "Observation.referenceRange",
+        "mustSupport": true,
+        "comment": "Rango de referencia para la prueba"
+      }
+    ]
+  }
+}
